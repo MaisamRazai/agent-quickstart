@@ -34,12 +34,15 @@ A web-based chat client for a **Computing History AI agent** published in **Micr
 
 ```
 agent-quickstart/
+├── LICENSE
 └── computer-history-client/
     ├── app.py              # Flask app: routes, markdown rendering, sanitization
     ├── agent_client.py     # Foundry agent client: auth, messaging, history
     ├── requirements.txt    # Python dependencies
+    ├── Dockerfile          # Production container image (gunicorn)
     ├── templates/          # HTML templates (chat UI)
     ├── static/             # CSS / JavaScript assets
+    ├── .env.example        # Environment template — copy to .env
     └── .env                # Your agent endpoint (not committed)
 ```
 
@@ -73,7 +76,11 @@ pip install -r requirements.txt
 
 ### 3. Configure your environment
 
-Create a `.env` file in `computer-history-client/`:
+Copy the template and fill in your endpoint:
+
+```bash
+cp .env.example .env
+```
 
 ```env
 AGENT_ENDPOINT=<your-foundry-agent-responses-endpoint>
@@ -93,6 +100,39 @@ python app.py
 
 Open **http://localhost:5000** and start chatting! 🎉
 
+## ☁️ Deployment
+
+The dev server (`python app.py`) is for local use only. For production, the app
+ships with **gunicorn** and a **Dockerfile**.
+
+### Run with gunicorn (Linux)
+
+```bash
+gunicorn --bind 0.0.0.0:5000 --workers 2 app:app
+```
+
+### Run with Docker
+
+```bash
+cd computer-history-client
+docker build -t computing-history-agent .
+docker run -p 5000:5000 -e AGENT_ENDPOINT=<your-endpoint> computing-history-agent
+```
+
+### Deploy to Azure App Service
+
+Because authentication uses `DefaultAzureCredential`, the app works seamlessly
+with **managed identity** in Azure — no secrets to manage:
+
+1. Create an App Service (Python 3.12) or deploy the container image.
+2. Enable a **system-assigned managed identity** on the app.
+3. Grant that identity access to your Foundry project (e.g. the
+   **Azure AI User** role).
+4. Set the `AGENT_ENDPOINT` app setting.
+5. Set the startup command: `gunicorn --bind 0.0.0.0:$PORT app:app`
+
+The port is configurable via the `PORT` environment variable.
+
 ## 🛡️ Security Notes
 
 - Secrets live in `.env`, which is excluded by `.gitignore` — never commit it.
@@ -111,4 +151,4 @@ Open **http://localhost:5000** and start chatting! 🎉
 
 ## 📄 License
 
-This project is provided as a quickstart sample. Feel free to adapt it for your own agents.
+Licensed under the [MIT License](LICENSE). Feel free to adapt it for your own agents.

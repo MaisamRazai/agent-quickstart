@@ -28,9 +28,10 @@ class AgentClient:
     
     def __init__(self):
         """Initialize the agent client with authentication and endpoint."""
-        self.agent_endpoint = os.getenv("AGENT_ENDPOINT").replace("/responses", "")
-        if not self.agent_endpoint:
+        agent_endpoint = os.getenv("AGENT_ENDPOINT")
+        if not agent_endpoint:
             raise ValueError("AGENT_ENDPOINT not found in environment variables")
+        self.agent_endpoint = agent_endpoint.replace("/responses", "")
         
         # Create OpenAI client authenticated with Azure credentials 
         self.client = OpenAI(

@@ -5,6 +5,8 @@ This is the main Flask application that provides a web interface
 for interacting with the Computing History agent.
 """
 
+import os
+
 from flask import Flask, render_template, request, jsonify
 import markdown
 import bleach
@@ -109,4 +111,4 @@ def reset():
     return jsonify({'status': 'success'})
 
 if __name__ == '__main__':
-    app.run(debug=False, port=5000)
+    app.run(debug=False, port=int(os.environ.get('PORT', 5000)))
