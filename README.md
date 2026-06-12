@@ -35,6 +35,10 @@ A web-based chat client for a **Computing History AI agent** published in **Micr
 ```
 agent-quickstart/
 ├── LICENSE
+├── Standalone/
+│   ├── agent.py            # Console client for quick agent testing (no web UI)
+│   ├── requirements.txt    # Standalone client dependencies
+│   └── .env.example        # Environment template — copy to .env
 └── computer-history-client/
     ├── app.py              # Flask app: routes, markdown rendering, sanitization
     ├── agent_client.py     # Foundry agent client: auth, messaging, history
@@ -99,6 +103,21 @@ python app.py
 ```
 
 Open **http://localhost:5000** and start chatting! 🎉
+
+## 🧪 Standalone Console Client
+
+For quick agent testing without the web UI, use the console client in
+`Standalone/`:
+
+```bash
+cd Standalone
+pip install -r requirements.txt
+cp .env.example .env   # fill in your PROJECT_ENDPOINT
+az login
+python agent.py
+```
+
+Type prompts at the console; enter `quit` to exit.
 
 ## ☁️ Deployment
 
